@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+
+<BorderPane fx:controller="controller.AlbumController" xmlns:fx="http://javafx.com/fxml">
+    <top>
+        <HBox spacing="10" alignment="CENTER">
+            <Button text="Add Photo" onAction="#handleAddPhoto"/>
+            <Button text="Remove Photo" onAction="#handleRemovePhoto"/>
+            <Button text="Back to Albums" onAction="#handleBack"/>
+        </HBox>
+    </top>
+    <center>
+        <ListView fx:id="photoListView" prefHeight="300" prefWidth="400"/>
+    </center>
+</BorderPane>

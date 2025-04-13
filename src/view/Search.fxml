@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="controller.SearchController" spacing="10" alignment="CENTER">
+    <!-- Search by Date Range -->
+    <HBox spacing="10" alignment="CENTER">
+         <Label text="Search by Date:"/>
+         <DatePicker fx:id="startDatePicker" promptText="Start Date"/>
+         <DatePicker fx:id="endDatePicker" promptText="End Date"/>
+         <Button text="Search" onAction="#handleSearchByDate"/>
+    </HBox>
+    <!-- Search by Tag -->
+    <HBox spacing="10" alignment="CENTER">
+         <Label text="Tag Search:"/>
+         <Label text="Tag1 (key=value):"/>
+         <TextField fx:id="tag1Field" promptText="e.g., person=Alice"/>
+         <Label text="Tag2 (optional):"/>
+         <TextField fx:id="tag2Field" promptText="e.g., location=NY"/>
+         <RadioButton fx:id="andRadio" text="AND"/>
+         <RadioButton fx:id="orRadio" text="OR"/>
+         <Button text="Search by Tag" onAction="#handleSearchByTag"/>
+    </HBox>
+    <!-- Search Results -->
+    <ListView fx:id="searchResultListView" prefHeight="300" prefWidth="400"/>
+    <Button text="Create Album from Search Results" onAction="#handleCreateAlbumFromSearch"/>
+    <Button text="Back" onAction="#handleBack"/>
+</VBox>

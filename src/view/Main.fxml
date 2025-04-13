@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane fx:controller="controller.MainController" xmlns:fx="http://javafx.com/fxml">
+    <top>
+        <MenuBar>
+            <Menu text="File">
+                <MenuItem text="Logout" onAction="#handleLogout"/>
+                <MenuItem text="Quit" onAction="#handleQuit"/>
+            </Menu>
+            <Menu text="Albums">
+                <MenuItem text="Create Album" onAction="#handleCreateAlbum"/>
+                <MenuItem text="Delete Album" onAction="#handleDeleteAlbum"/>
+                <MenuItem text="Rename Album" onAction="#handleRenameAlbum"/>
+            </Menu>
+            <Menu text="Search">
+                <MenuItem text="Search Photos" onAction="#handleSearchPhotos"/>
+            </Menu>
+        </MenuBar>
+    </top>
+    <center>
+        <VBox spacing="10" alignment="CENTER">
+            <Label text="Welcome, " />
+            <ListView fx:id="albumListView" prefHeight="200" prefWidth="300"/>
+            <Button text="Open Selected Album" onAction="#handleOpenAlbum"/>
+        </VBox>
+    </center>
+</BorderPane>

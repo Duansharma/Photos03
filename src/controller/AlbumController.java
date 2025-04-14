@@ -1,5 +1,6 @@
 package controller;
 
+import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -26,6 +27,7 @@ public class AlbumController {
 
     @FXML private FlowPane photoFlowPane;
     private Album currentAlbum;
+    private int selectedPhotoIndex = -1;
 
     public void setCurrentAlbum(Album album) {
         this.currentAlbum = album;
@@ -61,11 +63,19 @@ public class AlbumController {
         } else {
             imageView.setImage(new Image("file:placeholder.png", 150, 100, true, true));
         }
+
         VBox vBox = new VBox(imageView);
         vBox.setAlignment(Pos.CENTER);
         vBox.setStyle("-fx-border-color: gray; -fx-padding: 5;");
-        // Add a click handler to open the photo viewer starting at this index.
-        vBox.setOnMouseClicked((MouseEvent event) -> openPhotoViewer(index));
+
+        vBox.setOnMouseClicked((MouseEvent event) -> {
+            if (event.getClickCount() == 1) {
+                selectedPhotoIndex = index;
+            } else if (event.getClickCount() == 2) {
+                openPhotoViewer(index);
+            }
+        });
+
         return vBox;
     }
 
@@ -94,19 +104,36 @@ public class AlbumController {
         fileChooser.setTitle("Select Photo");
         FileChooser.ExtensionFilter extFilter = new FileChooser.ExtensionFilter("Image Files", "*.jpg", "*.png", "*.gif", "*.bmp");
         fileChooser.getExtensionFilters().add(extFilter);
-        
+
         File file = fileChooser.showOpenDialog(photoFlowPane.getScene().getWindow());
         if (file != null) {
-            Photo newPhoto = new Photo(file.getAbsolutePath());
+            String filePath = file.getAbsolutePath();
+            // Check for duplicate file path
+            boolean exists = currentAlbum.getPhotos().stream()
+                .anyMatch(photo -> photo.getFilePath().equals(filePath));
+
+            if (exists) {
+                showAlert("This photo is already in the album.");
+                return;
+            }
+
+            Photo newPhoto = new Photo(filePath);
             currentAlbum.addPhoto(newPhoto);
+            FXCollections.observableArrayList().add(newPhoto);
             refreshPhotoGrid();
         }
     }
 
     @FXML
     public void handleRemovePhoto(ActionEvent event) {
-        // Implementation for removing a photo can be added as needed.
-        showAlert("Feature not implemented yet.");
+        if (selectedPhotoIndex >= 0 && selectedPhotoIndex < currentAlbum.getPhotos().size()) {
+            Photo photoToRemove = currentAlbum.getPhotos().get(selectedPhotoIndex);
+            currentAlbum.removePhoto(photoToRemove);
+            selectedPhotoIndex = -1;
+            refreshPhotoGrid();
+        } else {
+            showAlert("Please select a photo to remove.");
+        }
     }
 
     @FXML

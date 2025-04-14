@@ -6,6 +6,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -20,6 +21,7 @@ import model.User;
 
 import java.io.File;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Controls the main view for a logged-in user by displaying albums as thumbnails.
@@ -68,8 +70,29 @@ public class MainController {
         vBox.setSpacing(5);
         vBox.setStyle("-fx-border-color: black; -fx-padding: 5;");
         // Add a click handler to open the album.
-        vBox.setOnMouseClicked((MouseEvent event) -> openAlbum(album));
+        vBox.setOnMouseClicked((MouseEvent event) -> {
+            if (event.getClickCount() == 2) {
+                openAlbum(album);
+            } else {
+            	if(event.getClickCount() == 1) {
+            		selectedAlbum = album;
+            	}
+            	}
+            }
+        );
         return vBox;
+    }
+    
+    private VBox selectedAlbumVBox = null; // Add at class level to track selection
+    private Album selectedAlbum = null;
+
+    private void selectAlbum(VBox vBox, Album album) {
+        if (selectedAlbumVBox != null) {
+            selectedAlbumVBox.setStyle("-fx-border-color: black; -fx-padding: 5;");
+        }
+        selectedAlbumVBox = vBox;
+        selectedAlbum = album;
+        vBox.setStyle("-fx-border-color: blue; -fx-padding: 5;");
     }
 
     /**
@@ -127,7 +150,24 @@ public class MainController {
 
     @FXML
     public void handleRenameAlbum(ActionEvent event) {
-        // Implementation for renaming an album.
+        if (selectedAlbum == null) {
+            showAlert("Please select an album to rename.");
+            return;
+        }
+
+        TextInputDialog dialog = new TextInputDialog(selectedAlbum.getName());
+        dialog.setTitle("Rename Album");
+        dialog.setHeaderText("Enter new name for the album:");
+        dialog.setContentText("New name:");
+
+        dialog.showAndWait().ifPresent(newName -> {
+            if (newName.trim().isEmpty()) {
+                showAlert("Album name cannot be empty.");
+                return;
+            }
+            selectedAlbum.setName(newName.trim());
+            initialize();
+        });
     }
 
     @FXML

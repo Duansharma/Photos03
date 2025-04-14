@@ -36,6 +36,8 @@ public class Album implements Serializable {
         }
     }
     
+    
+    
     public void removePhoto(Photo photo) {
         photos.remove(photo);
     }

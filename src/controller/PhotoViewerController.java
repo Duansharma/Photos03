@@ -86,6 +86,10 @@ public class PhotoViewerController {
             e.printStackTrace();
         }
     }
+    
+    public void handleMakeTag(ActionEvent event) {
+    	//pass;
+    }
 
     private void showAlert(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);

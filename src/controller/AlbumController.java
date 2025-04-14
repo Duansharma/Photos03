@@ -6,6 +6,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -21,6 +22,7 @@ import model.User;
 import model.DataStore;
 
 import java.io.File;
+import java.util.Optional;
 
 /**
  * Manages the view and operations for a single album by displaying photos in a grid.
@@ -70,7 +72,7 @@ public class AlbumController {
         vBox.setAlignment(Pos.CENTER);
         vBox.setStyle("-fx-border-color: gray; -fx-padding: 5;");
 
-        // Handle single-click (to select) and double-click (to open in viewer)
+        // Handle selection and double-click for viewing
         vBox.setOnMouseClicked((MouseEvent event) -> {
             if (event.getClickCount() == 1) {
                 selectedPhotoIndex = index;
@@ -78,7 +80,6 @@ public class AlbumController {
                 openPhotoViewer(index);
             }
         });
-
         return vBox;
     }
 
@@ -126,7 +127,6 @@ public class AlbumController {
             // Also add to "All Photos" album if this is not the "All Photos" album.
             if (!currentAlbum.getName().equalsIgnoreCase("All Photos")) {
                 User user = DataStore.getCurrentUser();
-                // Look for the "All Photos" album in the user's albums.
                 Album allPhotosAlbum = user.getAlbums().stream()
                         .filter(album -> album.getName().equalsIgnoreCase("All Photos"))
                         .findFirst().orElse(null);
@@ -143,18 +143,47 @@ public class AlbumController {
 
     @FXML
     public void handleRemovePhoto(ActionEvent event) {
-        // Do not allow removal from the "All Photos" album.
+        // This button still removes the photo from the current album only.
+        // Do not allow removal from the "All Photos" album using this function.
         if (currentAlbum.getName().equalsIgnoreCase("All Photos")) {
-            showAlert("Cannot remove photo from the All Photos album.");
+            showAlert("Use the Delete Photo function to remove a photo completely.");
             return;
         }
         if (selectedPhotoIndex >= 0 && selectedPhotoIndex < currentAlbum.getPhotos().size()) {
-            // Remove from the current album only.
             currentAlbum.removePhoto(currentAlbum.getPhotos().get(selectedPhotoIndex));
             selectedPhotoIndex = -1;
             refreshPhotoGrid();
         } else {
-            showAlert("Please select a photo to remove.");
+            showAlert("Please select a photo to remove from this album.");
+        }
+    }
+
+    /**
+     * Completely deletes the selected photo from the system,
+     * i.e. from all albums of the current user.
+     */
+    @FXML
+    public void handleDeletePhoto(ActionEvent event) {
+        if (selectedPhotoIndex < 0 || selectedPhotoIndex >= currentAlbum.getPhotos().size()) {
+            showAlert("Please select a photo to delete completely.");
+            return;
+        }
+        Photo photoToDelete = currentAlbum.getPhotos().get(selectedPhotoIndex);
+        // Confirm deletion
+        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmAlert.setTitle("Delete Photo");
+        confirmAlert.setHeaderText("Are you sure you want to delete this photo completely?");
+        confirmAlert.setContentText("This will remove the photo from ALL albums, including 'All Photos'.");
+        Optional<ButtonType> result = confirmAlert.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            // Remove from every album of the current user.
+            User user = DataStore.getCurrentUser();
+            user.getAlbums().forEach(album -> album.getPhotos().removeIf(
+                    photo -> photo.getFilePath().equals(photoToDelete.getFilePath())
+            ));
+            selectedPhotoIndex = -1;
+            refreshPhotoGrid();
+            showAlert("Photo deleted completely.");
         }
     }
 

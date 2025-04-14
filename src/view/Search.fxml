@@ -4,7 +4,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.HBox?>
 
-<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="controller.SearchController" spacing="10" alignment="CENTER">
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="controller.SearchController" spacing="10" alignment="CENTER" style="-fx-padding: 10;">
     <!-- Search by Date Range -->
     <HBox spacing="10" alignment="CENTER">
          <Label text="Search by Date:"/>

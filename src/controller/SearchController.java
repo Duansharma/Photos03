@@ -33,9 +33,6 @@ public class SearchController {
     
     private ObservableList<Photo> searchResults = FXCollections.observableArrayList();
     
-    /**
-     * Searches for photos across all albums of the current user by date range.
-     */
     @FXML
     public void handleSearchByDate(ActionEvent event) {
         LocalDate start = startDatePicker.getValue();
@@ -59,9 +56,6 @@ public class SearchController {
         searchResultListView.setItems(searchResults);
     }
     
-    /**
-     * Searches for photos by tag criteria. Expects input in key=value format.
-     */
     @FXML
     public void handleSearchByTag(ActionEvent event) {
         String tag1Input = tag1Field.getText().trim();
@@ -92,7 +86,7 @@ public class SearchController {
             tag2Value = tag2Parts[1].trim();
         }
         
-        boolean isAnd = andRadio.isSelected(); // If not selected, assume OR.
+        boolean isAnd = andRadio.isSelected();
         
         User user = DataStore.getCurrentUser();
         Set<Photo> results = new HashSet<>();
@@ -126,9 +120,6 @@ public class SearchController {
         searchResultListView.setItems(searchResults);
     }
     
-    /**
-     * Creates a new album from the search results.
-     */
     @FXML
     public void handleCreateAlbumFromSearch(ActionEvent event) {
         if (searchResults.isEmpty()) {

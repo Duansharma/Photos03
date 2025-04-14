@@ -38,7 +38,7 @@ public class LoginController {
             return;
         }
         
-        // For stock user or regular users.
+        // For "stock" user or regular users.
         User user = DataStore.loadUser(username);
         if (user == null) {
             user = new User(username);

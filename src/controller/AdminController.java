@@ -13,9 +13,8 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import model.DataStore;
 import model.User;
-
+import java.io.File;
 import java.util.Optional;
-import java.util.ArrayList;
 
 /**
  * Provides admin functionality to view, create, and delete users.
@@ -23,14 +22,28 @@ import java.util.ArrayList;
 public class AdminController {
     @FXML private ListView<User> userListView;
     private ObservableList<User> userList = FXCollections.observableArrayList();
-    
+
     @FXML
     public void initialize() {
-        // For demonstration, initialize with an empty list.
-        userList.addAll(new ArrayList<>());
+        File dataFolder = new File("data");
+        if (!dataFolder.exists() || !dataFolder.isDirectory()) {
+            dataFolder.mkdirs();
+        }
+        File[] files = dataFolder.listFiles((dir, name) -> name.endsWith(".dat"));
+        if (files != null) {
+            for (File file : files) {
+                String username = file.getName().substring(0, file.getName().lastIndexOf(".dat"));
+                if (!username.equals("admin")) {  // Optionally, skip admin.
+                    User user = DataStore.loadUser(username);
+                    if (user != null) {
+                        userList.add(user);
+                    }
+                }
+            }
+        }
         userListView.setItems(userList);
     }
-    
+
     @FXML
     public void handleCreateUser(ActionEvent event) {
         TextInputDialog dialog = new TextInputDialog();
@@ -48,19 +61,18 @@ public class AdminController {
             }
         });
     }
-    
+
     @FXML
     public void handleDeleteUser(ActionEvent event) {
         User selected = userListView.getSelectionModel().getSelectedItem();
         if (selected != null) {
             userList.remove(selected);
-            // Optionally, delete the corresponding file from the data folder.
-            // new File("data/" + selected.getUsername() + ".dat").delete();
+            new File("data/" + selected.getUsername() + ".dat").delete();
         } else {
             showAlert("Please select a user to delete.");
         }
     }
-    
+
     @FXML
     public void handleLogout(ActionEvent event) {
         try {
@@ -73,7 +85,7 @@ public class AdminController {
             e.printStackTrace();
         }
     }
-    
+
     private void showAlert(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Admin Notification");

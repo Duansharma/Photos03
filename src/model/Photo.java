@@ -24,7 +24,7 @@ public class Photo implements Serializable {
         this.caption = "";
         this.tags = new HashMap<>();
         
-        // Use the file's last modified date as photo date.
+        // Use the file's last modified date as the photo date.
         File file = new File(filePath);
         if (file.exists()) {
             long lastModified = file.lastModified();

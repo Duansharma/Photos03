@@ -6,7 +6,7 @@
 
 <BorderPane fx:controller="controller.AdminController" xmlns:fx="http://javafx.com/fxml">
     <top>
-        <HBox spacing="10" alignment="CENTER">
+        <HBox spacing="10" alignment="CENTER" style="-fx-padding: 10;">
             <Button text="Create User" onAction="#handleCreateUser"/>
             <Button text="Delete User" onAction="#handleDeleteUser"/>
             <Button text="Logout" onAction="#handleLogout"/>
@@ -16,3 +16,4 @@
         <ListView fx:id="userListView" prefWidth="300" prefHeight="300"/>
     </center>
 </BorderPane>
+

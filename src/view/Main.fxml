@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.FlowPane?>
 
 <BorderPane fx:controller="controller.MainController" xmlns:fx="http://javafx.com/fxml">
     <top>
@@ -22,10 +25,9 @@
         </MenuBar>
     </top>
     <center>
-        <VBox spacing="10" alignment="CENTER">
-            <Label text="Welcome, " />
-            <ListView fx:id="albumListView" prefHeight="200" prefWidth="300"/>
-            <Button text="Open Selected Album" onAction="#handleOpenAlbum"/>
-        </VBox>
+        <!-- ScrollPane containing a FlowPane for album thumbnails -->
+        <ScrollPane fitToWidth="true" prefHeight="400" prefWidth="600">
+            <FlowPane fx:id="albumFlowPane" hgap="10" vgap="10" style="-fx-padding: 10;"/>
+        </ScrollPane>
     </center>
 </BorderPane>

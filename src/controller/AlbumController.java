@@ -17,6 +17,8 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import model.Album;
 import model.Photo;
+import model.User;
+import model.DataStore;
 
 import java.io.File;
 
@@ -68,6 +70,7 @@ public class AlbumController {
         vBox.setAlignment(Pos.CENTER);
         vBox.setStyle("-fx-border-color: gray; -fx-padding: 5;");
 
+        // Handle single-click (to select) and double-click (to open in viewer)
         vBox.setOnMouseClicked((MouseEvent event) -> {
             if (event.getClickCount() == 1) {
                 selectedPhotoIndex = index;
@@ -108,10 +111,9 @@ public class AlbumController {
         File file = fileChooser.showOpenDialog(photoFlowPane.getScene().getWindow());
         if (file != null) {
             String filePath = file.getAbsolutePath();
-            // Check for duplicate file path
+            // Check for duplicate file in the current album
             boolean exists = currentAlbum.getPhotos().stream()
-                .anyMatch(photo -> photo.getFilePath().equals(filePath));
-
+                    .anyMatch(photo -> photo.getFilePath().equals(filePath));
             if (exists) {
                 showAlert("This photo is already in the album.");
                 return;
@@ -119,16 +121,36 @@ public class AlbumController {
 
             Photo newPhoto = new Photo(filePath);
             currentAlbum.addPhoto(newPhoto);
-            FXCollections.observableArrayList().add(newPhoto);
             refreshPhotoGrid();
+
+            // Also add to "All Photos" album if this is not the "All Photos" album.
+            if (!currentAlbum.getName().equalsIgnoreCase("All Photos")) {
+                User user = DataStore.getCurrentUser();
+                // Look for the "All Photos" album in the user's albums.
+                Album allPhotosAlbum = user.getAlbums().stream()
+                        .filter(album -> album.getName().equalsIgnoreCase("All Photos"))
+                        .findFirst().orElse(null);
+                if (allPhotosAlbum != null) {
+                    boolean existsInAll = allPhotosAlbum.getPhotos().stream()
+                            .anyMatch(photo -> photo.getFilePath().equals(filePath));
+                    if (!existsInAll) {
+                        allPhotosAlbum.addPhoto(newPhoto);
+                    }
+                }
+            }
         }
     }
 
     @FXML
     public void handleRemovePhoto(ActionEvent event) {
+        // Do not allow removal from the "All Photos" album.
+        if (currentAlbum.getName().equalsIgnoreCase("All Photos")) {
+            showAlert("Cannot remove photo from the All Photos album.");
+            return;
+        }
         if (selectedPhotoIndex >= 0 && selectedPhotoIndex < currentAlbum.getPhotos().size()) {
-            Photo photoToRemove = currentAlbum.getPhotos().get(selectedPhotoIndex);
-            currentAlbum.removePhoto(photoToRemove);
+            // Remove from the current album only.
+            currentAlbum.removePhoto(currentAlbum.getPhotos().get(selectedPhotoIndex));
             selectedPhotoIndex = -1;
             refreshPhotoGrid();
         } else {
@@ -138,7 +160,7 @@ public class AlbumController {
 
     @FXML
     public void handleViewPhoto(ActionEvent event) {
-        showAlert("Select a photo thumbnail to view.");
+        showAlert("Select a photo thumbnail (double-click) to view it.");
     }
 
     @FXML

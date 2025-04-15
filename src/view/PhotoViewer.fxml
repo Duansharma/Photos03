@@ -16,6 +16,7 @@
          <Button mnemonicParsing="false" onAction="#handleAddToAlbum" text="Add To..." />
          <Button mnemonicParsing="false" onAction="#handleMoveToAlbum" text="Move to..." />
          <Button mnemonicParsing="false" onAction="#handleAddTag" text="Tags..." />
+         <Button mnemonicParsing="false" onAction="#handleSetCaption" text="Caption...." />
          <Button onAction="#handleBack" text="Back" />
       </HBox>
    </bottom>

@@ -3,6 +3,7 @@ package controller;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ChoiceDialog;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.event.ActionEvent;
@@ -111,6 +112,45 @@ public class PhotoViewerController {
     public void handleMakeTag(ActionEvent event) {
     	//pass;
     }
+    
+    @FXML
+    public void handleSetCaption(ActionEvent event) {
+        if (photos.isEmpty() || currentIndex < 0 || currentIndex >= photos.size()) {
+            showAlert("No photo selected.");
+            return;
+        }
+
+        Photo currentPhoto = photos.get(currentIndex);
+
+        TextInputDialog dialog = new TextInputDialog(currentPhoto.getCaption());
+        dialog.setTitle("Set Caption");
+        dialog.setHeaderText("Enter a caption for the photo:");
+        dialog.setContentText("Caption:");
+
+        dialog.showAndWait().ifPresent(caption -> {
+            currentPhoto.setCaption(caption);
+            showAlert("Caption updated.");
+            refreshAlbumView(); // <-- Refresh album view on update
+        });
+    }
+    
+    private void refreshAlbumView() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/Album.fxml"));
+            Parent root = loader.load();
+
+            AlbumController controller = loader.getController();
+            controller.setCurrentAlbum(album); // Reload the album
+
+            Stage currentStage = (Stage) photoImageView.getScene().getWindow();
+            currentStage.setScene(new Scene(root));
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert("Failed to refresh album view.");
+        }
+    }
+
+
 
     private void showAlert(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);

@@ -12,11 +12,13 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import model.Album;
 import model.DataStore;
+import model.Photo;
 import model.User;
 
 import java.io.File;
@@ -137,15 +139,43 @@ public class MainController {
 
     @FXML
     public void handleCreateAlbum(ActionEvent event) {
-        // Implementation for creating an album (you can use a TextInputDialog as before).
-        // After creation, update the albumFlowPane.
-        // (For brevity, the implementation is similar to the previous solution.)
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("New Empty Album");
+        dialog.setHeaderText("Enter new album name:");
+        Optional<String> result = dialog.showAndWait();
+        result.ifPresent(name -> {
+            Album newAlbum = new Album(name);
+            DataStore.getCurrentUser().addAlbum(newAlbum);
+            showAlert("New album created successfully.");
+        });
+        initialize();
     }
 
     @FXML
     public void handleDeleteAlbum(ActionEvent event) {
-        // Implementation for deleting the selected album.
-        // (You might choose to show a selection dialog or allow deletion by clicking on the thumbnail.)
+        if (selectedAlbum == null) {
+            showAlert("Please select an album to delete.");
+            return;
+        }
+        
+        if (selectedAlbum.getName().equals("All Photos")) {
+        	showAlert("Cannot to delete All Photos album.");
+        	return;
+        }
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Delete Album");
+        confirm.setHeaderText("Are you sure you want to delete the album: " + selectedAlbum.getName() + "?");
+        Optional<javafx.scene.control.ButtonType> result = confirm.showAndWait();
+
+        if (result.isPresent() && result.get() == javafx.scene.control.ButtonType.OK) {
+            User user = DataStore.getCurrentUser();
+            user.getAlbums().remove(selectedAlbum); // Remove the album
+            DataStore.saveUser(user);               // Save changes
+            selectedAlbum = null;
+            selectedAlbumVBox = null;
+            initialize();                           // Refresh album thumbnails
+        }
     }
 
     @FXML

@@ -7,6 +7,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -68,8 +69,18 @@ public class AlbumController {
             imageView.setImage(new Image("file:placeholder.png", 150, 100, true, true));
         }
 
-        VBox vBox = new VBox(imageView);
+        String captionText = (photo.getCaption() == null || photo.getCaption().isEmpty())
+                ? "(No caption)" : photo.getCaption();
+        Label captionLabel = new Label(captionText);
+        captionLabel.setWrapText(true);
+        captionLabel.setMaxWidth(150);
+        captionLabel.setStyle("-fx-font-size: 11; -fx-text-alignment: center;");
+
+        // Add image and caption to VBox
+        VBox vBox = new VBox(imageView, captionLabel);
         vBox.setAlignment(Pos.CENTER);
+        vBox.setStyle("-fx-border-color: gray; -fx-padding: 5;");
+        vBox.setSpacing(5); // Spacing between image and caption        vBox.setAlignment(Pos.CENTER);
         vBox.setStyle("-fx-border-color: gray; -fx-padding: 5;");
 
         // Handle selection and double-click for viewing
@@ -94,8 +105,15 @@ public class AlbumController {
             Parent root = loader.load();
             PhotoViewerController viewerController = loader.getController();
             viewerController.setAlbumAndPhotos(currentAlbum, index);
-            Stage stage = (Stage) photoFlowPane.getScene().getWindow();
-            stage.setScene(new Scene(root));
+
+            // Create a new pop-out window
+            Stage photoStage = new Stage();
+            photoStage.setTitle("Photo Viewer");
+            photoStage.setScene(new Scene(root));
+            photoStage.initOwner(photoFlowPane.getScene().getWindow()); // Optional: set owner for modality
+
+            photoStage.show(); // Display the new window
+
         } catch(Exception e) {
             showAlert("Error opening photo viewer.");
             e.printStackTrace();

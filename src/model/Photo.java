@@ -4,8 +4,10 @@ import java.io.File;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -18,11 +20,13 @@ public class Photo implements Serializable {
     private LocalDate photoDate;
     // Map for tags: key -> value.
     private Map<String, String> tags;
+
     
     public Photo(String filePath) {
         this.filePath = filePath;
         this.caption = "";
         this.tags = new HashMap<>();
+
         
         // Use the file's last modified date as the photo date.
         File file = new File(filePath);
@@ -55,14 +59,15 @@ public class Photo implements Serializable {
     public Map<String, String> getTags() {
         return tags;
     }
-    
+
     public void addTag(String key, String value) {
-        tags.put(key, value);
+    	
     }
-    
-    public void removeTag(String key) {
-        tags.remove(key);
+
+    public void removeTag(String key, String value) {
+
     }
+
     
     @Override
     public String toString() {

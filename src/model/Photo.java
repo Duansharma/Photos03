@@ -61,12 +61,16 @@ public class Photo implements Serializable {
     }
 
     public void addTag(String key, String value) {
-    	
+        tags.put(key, value); // Simple key-value store; keys must be unique.
     }
+
 
     public void removeTag(String key, String value) {
-
+        if (tags.containsKey(key) && tags.get(key).equals(value)) {
+            tags.remove(key);
+        }
     }
+
 
     
     @Override

@@ -21,6 +21,7 @@ import model.DataStore;
 
 import java.io.File;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Displays a selected photo and allows navigation between images.
@@ -66,10 +67,84 @@ public class PhotoViewerController {
 
     @FXML
     public void handleAddTag(ActionEvent event) {
+        if (photos.isEmpty() || currentIndex < 0 || currentIndex >= photos.size()) {
+            showAlert("No photo selected.");
+            return;
+        }
 
+        // Dialog to enter tag key
+        TextInputDialog keyDialog = new TextInputDialog();
+        keyDialog.setTitle("Add Tag");
+        keyDialog.setHeaderText("Enter tag key:");
+        keyDialog.setContentText("Key:");
+        Optional<String> keyResult = keyDialog.showAndWait();
+
+        if (!keyResult.isPresent() || keyResult.get().trim().isEmpty()) {
+            showAlert("Tag key cannot be empty.");
+            return;
+        }
+
+        String key = keyResult.get().trim();
+
+        // Dialog to enter tag value
+        TextInputDialog valueDialog = new TextInputDialog();
+        valueDialog.setTitle("Add Tag");
+        valueDialog.setHeaderText("Enter tag value:");
+        valueDialog.setContentText("Value:");
+        Optional<String> valueResult = valueDialog.showAndWait();
+
+        if (!valueResult.isPresent() || valueResult.get().trim().isEmpty()) {
+            showAlert("Tag value cannot be empty.");
+            return;
+        }
+
+        String value = valueResult.get().trim();
+
+        // Add the tag to the current photo
+        Photo currentPhoto = photos.get(currentIndex);
+        currentPhoto.addTag(key, value);
+
+        showAlert("Tag added: " + key + "=" + value);
     }
 
 
+
+    @FXML
+    public void handleRemoveTag(ActionEvent event) {
+        if (photos.isEmpty() || currentIndex < 0 || currentIndex >= photos.size()) {
+            showAlert("No photo selected.");
+            return;
+        }
+
+        Photo currentPhoto = photos.get(currentIndex);
+        if (currentPhoto.getTags().isEmpty()) {
+            showAlert("No tags to remove.");
+            return;
+        }
+
+        // Convert tags to a readable list of key=value strings
+        List<String> tagList = currentPhoto.getTags().entrySet().stream()
+            .map(entry -> entry.getKey() + "=" + entry.getValue())
+            .toList();
+
+        // Show ChoiceDialog for tag selection
+        ChoiceDialog<String> dialog = new ChoiceDialog<>(tagList.get(0), tagList);
+        dialog.setTitle("Remove Tag");
+        dialog.setHeaderText("Select a tag to remove:");
+        dialog.setContentText("Tag:");
+
+        dialog.showAndWait().ifPresent(selected -> {
+            String[] parts = selected.split("=");
+            if (parts.length == 2) {
+                String key = parts[0];
+                String value = parts[1];
+                currentPhoto.removeTag(key, value);
+                showAlert("Tag removed: " + key + "=" + value);
+            } else {
+                showAlert("Invalid tag format selected.");
+            }
+        });
+    }
 
 
 
@@ -109,9 +184,6 @@ public class PhotoViewerController {
         }
     }
     
-    public void handleMakeTag(ActionEvent event) {
-    	//pass;
-    }
     
     @FXML
     public void handleSetCaption(ActionEvent event) {

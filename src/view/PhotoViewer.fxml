@@ -18,6 +18,7 @@
          <Button mnemonicParsing="false" onAction="#handleAddTag" text="Add Tag" />
          <Button mnemonicParsing="false" onAction="#handleRemoveTag" text="Remove Tag" />
          <Button mnemonicParsing="false" onAction="#handleSetCaption" text="Caption...." />
+         <Button mnemonicParsing="false" onAction="#handleShowPhotoInfo" text="Info..." />
          <Button onAction="#handleBack" text="Back" />
       </HBox>
    </bottom>

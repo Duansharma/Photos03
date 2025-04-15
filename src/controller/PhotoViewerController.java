@@ -18,6 +18,8 @@ import model.Photo;
 import model.User;
 import model.Album;
 import model.DataStore;
+import javafx.scene.control.TextArea;
+
 
 import java.io.File;
 import java.util.List;
@@ -145,9 +147,47 @@ public class PhotoViewerController {
             }
         });
     }
+    
+    @FXML
+    public void handleShowPhotoInfo(ActionEvent event) {
+        if (photos.isEmpty() || currentIndex < 0 || currentIndex >= photos.size()) {
+            showAlert("No photo selected.");
+            return;
+        }
 
+        Photo currentPhoto = photos.get(currentIndex);
 
+        StringBuilder info = new StringBuilder();
 
+        info.append("File Path: ").append(currentPhoto.getFilePath()).append("\n");
+        info.append("Caption: ").append(currentPhoto.getCaption().isEmpty() ? "[No Caption]" : currentPhoto.getCaption()).append("\n");
+        info.append("Date: ").append(currentPhoto.getPhotoDate()).append("\n");
+        info.append("Tags:\n");
+
+        if (currentPhoto.getTags().isEmpty()) {
+            info.append("  [No Tags]");
+        } else {
+            currentPhoto.getTags().forEach((key, value) -> {
+                info.append("  ").append(key).append(" = ").append(value).append("\n");
+            });
+        }
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Photo Information");
+        alert.setHeaderText("Details for selected photo:");
+        alert.setContentText(info.toString());
+
+        // Make content scrollable if it's too long
+        TextArea textArea = new TextArea(info.toString());
+        textArea.setEditable(false);
+        textArea.setWrapText(true);
+
+        textArea.setMaxWidth(Double.MAX_VALUE);
+        textArea.setMaxHeight(Double.MAX_VALUE);
+        alert.getDialogPane().setContent(textArea);
+
+        alert.showAndWait();
+    }
 
 
     @FXML

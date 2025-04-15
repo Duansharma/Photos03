@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Represents a user with a username and a collection of albums.
- * Every user is given an "All Photos" album which acts as a master list.
+ * Every user is given an “All Photos” album which acts as a master list.
  */
 public class User implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -29,7 +29,7 @@ public class User implements Serializable {
     }
     
     public void addAlbum(Album album) {
-        // Prevent adding another "All Photos" album.
+        // Prevent creating another "All Photos" album.
         if (album.getName().equalsIgnoreCase("All Photos")) {
             return;
         }

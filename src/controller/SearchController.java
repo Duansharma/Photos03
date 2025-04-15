@@ -94,14 +94,17 @@ public class SearchController {
         for (Album album : user.getAlbums()) {
             for (Photo photo : album.getPhotos()) {
                 boolean match1 = false, match2 = false;
-                if (photo.getTags().containsKey(tag1Key) && photo.getTags().get(tag1Key).contains(tag1Value)) {
+                if (photo.getTags().containsKey(tag1Key) &&
+                    photo.getTags().get(tag1Key).equals(tag1Value)) {
                     match1 = true;
                 }
                 if (useSecondTag) {
-                    if (photo.getTags().containsKey(tag2Key) && photo.getTags().get(tag2Key).contains(tag2Value)) {
+                    if (photo.getTags().containsKey(tag2Key) &&
+                        photo.getTags().get(tag2Key).equals(tag2Value)) {
                         match2 = true;
                     }
                 }
+                
                 if (!useSecondTag) {
                     if (match1) results.add(photo);
                 } else {
